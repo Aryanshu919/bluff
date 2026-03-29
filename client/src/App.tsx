@@ -128,7 +128,7 @@ useEffect(() => {
     //             "5",
     //             "6",
     //             "7",
-    //             "8",
+    //             "8",xf
     //             "9",
     //             "10",
     //             "J",
@@ -174,7 +174,9 @@ useEffect(() => {
         >
           Join Room
         </button>
-        <button className="bg-emerald-200 cursor-pointer rounded-lg px-2 py-1   tracking-tight text-[#333] font-geist font-semibold shadow-md hover:bg-emerald-300 transition">
+        <button 
+         onClick={() => game && socket.emit("start-game", game.id)}
+        className="bg-emerald-200 cursor-pointer rounded-lg px-2 py-1   tracking-tight text-[#333] font-geist font-semibold shadow-md hover:bg-emerald-300 transition">
           Start Game
         </button>
       </div>

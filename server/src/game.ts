@@ -1,7 +1,7 @@
 export type Player = {
   id: string;
   hand: string[];
-  avatar: string
+  avatar: string;
 };
 
 export type Move = {
@@ -56,21 +56,19 @@ export function createRoom(roomId: string) {
     currentTurn: null,
   };
   console.log("Room created:", rooms[roomId]);
-
 }
 
-export function joinRoom(roomId: string, playerId: string ){
+export function joinRoom(roomId: string, playerId: string) {
   const room = rooms[roomId];
   if (!room) return;
 
   const avatar = avatars[room.players.length % avatars.length];
-  if(!avatar) return;
+  if (!avatar) return;
 
- 
   room.players.push({
     id: playerId,
     hand: [],
-    avatar
+    avatar,
   });
   console.log("room before joining:", room.players);
   return room;
@@ -84,23 +82,24 @@ export function startGame(roomId: string) {
 
   if (!room || room.players.length === 0) return;
 
-  let i = 0;
-  while (deck.length) {
-    const player = room.players[i % room.players.length];
+  const playerCount = room.players.length;
+  // distribute evenly
+  deck.forEach((card, i) => {
+    const playerIndex = i % playerCount;
+    const player = room.players[playerIndex];
     if (player) {
-      player.hand.push(deck.pop()!);
+      player.hand.push(card);
     }
-    i++;
-  }
+  });
 
-  room.currentTurn = room.players[0] ? room.players[0].id : null;
+  return room;
 }
 
 export function playCards(
   roomId: string,
   playerId: string,
   cards: string[],
-  declaredRank: string
+  declaredRank: string,
 ) {
   const room = rooms[roomId];
   if (!room) return;
@@ -109,9 +108,7 @@ export function playCards(
   if (!player || room.currentTurn !== playerId) return;
 
   // ✅ NEW: validate player actually owns cards
-  const hasAllCards = cards.every((card) =>
-    player.hand.includes(card)
-  );
+  const hasAllCards = cards.every((card) => player.hand.includes(card));
 
   if (!hasAllCards) return;
 
@@ -132,13 +129,13 @@ export function playCards(
 
 export function callBluff(roomId: string, callerId: string) {
   const room = rooms[roomId];
-  if(!room) return;
+  if (!room) return;
   const lastMove = room.lastMove;
 
   if (!lastMove) return null;
 
   const isBluff = lastMove.cards.some(
-    (card) => !card.startsWith(lastMove.declaredRank)
+    (card) => !card.startsWith(lastMove.declaredRank),
   );
 
   let loserId: string;
@@ -161,23 +158,38 @@ export function callBluff(roomId: string, callerId: string) {
 
 /* ----------------- CARD UTILS ----------------- */
 
-const suits = ["Heart", "Diamond", "Club", "Spade"];
-const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+function generateDeck() {
+  const suits = ["H", "D", "C", "S"];
+  const ranks = [
+    "A",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "J",
+    "Q",
+    "K",
+  ];
 
-function generateDeck(): string[] {
   const deck: string[] = [];
-  for (let suit of suits) {
-    for (let rank of ranks) {
-      deck.push(rank + suit);
+
+  for (const suit of suits) {
+    for (const rank of ranks) {
+      deck.push(`${rank}${suit}`);
     }
   }
+
   return deck;
 }
 
 function shuffle(deck: string[]) {
-    if(deck.length === 0) return;
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [deck[i]!, deck[j]!] = [deck[j]!, deck[i]!];
+    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
   }
 }

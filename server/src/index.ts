@@ -46,8 +46,8 @@ io.on("connection", (socket) => {
   });
 
   socket.on("start-game", (roomId: string) => {
-    startGame(roomId);
-    io.to(roomId).emit("game-update", rooms[roomId]);
+    const updatedRoom = startGame(roomId);
+    io.to(roomId).emit("game-update", updatedRoom);
   });
 
   socket.on(
